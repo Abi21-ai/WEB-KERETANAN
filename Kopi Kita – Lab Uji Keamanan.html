@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kopi Kita – Lab Uji Keamanan</title>
+<style>
+:root{--bg:#faf6f1;--fg:#2b2118;--card:#fff;--mut:#7a6a5a;--ac:#8b5a2b;--bd:#e5d9cc;--warn:#fff3cd;--warnfg:#664d03;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1612;--fg:#f1e8de;--card:#2a211b;--mut:#b5a493;--ac:#d9a066;--bd:#43372d;--warn:#3d3210;--warnfg:#ffe69c}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{margin:8px 0 4px}h2{margin:0 0 8px;font-size:1.1rem}
+.warn{background:var(--warn);color:var(--warnfg);padding:10px 12px;border-radius:10px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+input,textarea,button{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);width:100%;margin:4px 0}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer;width:auto;padding:9px 16px}
+.mut{color:var(--mut);font-size:.9rem}
+.msg{border-top:1px solid var(--bd);padding:6px 0}
+details{margin-top:8px}
+</style>
+</head>
+<body>
+<!-- TODO: hapus akun admin default sebelum rilis! user: admin -->
+<main>
+<h1>☕ Kopi Kita</h1>
+<p class="mut">Toko kopi sederhana – target latihan uji keamanan.</p>
+<div class="warn">⚠️ Situs ini sengaja dibuat rentan untuk belajar. Jangan masukkan data asli. Ujilah hanya pada situs ini atau sistem milik/izin Anda sendiri.</div>
+
+<section class="card">
+<h2>Cari menu</h2>
+<input id="q" placeholder="Cari kopi…">
+<button onclick="cari()">Cari</button>
+<div id="hasil" class="mut" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+<h2>Buku tamu</h2>
+<input id="nama" placeholder="Nama">
+<textarea id="isi" rows="2" placeholder="Pesan"></textarea>
+<button onclick="kirim()">Kirim</button>
+<div id="daftar"></div>
+</section>
+
+<section class="card">
+<h2>Login admin</h2>
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+<div id="status" class="mut" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+<details>
+<summary>Petunjuk (buka setelah mencoba sendiri)</summary>
+<ul class="mut">
+<li><b>Pencarian:</b> apakah input Anda ditampilkan apa adanya di halaman? Coba karakter HTML.</li>
+<li><b>Buku tamu:</b> apakah pesan yang tersimpan juga diproses sebagai HTML?</li>
+<li><b>Login:</b> periksa bagaimana kredensial dicek. Coba "View Source" / DevTools.</li>
+<li><b>Perbaikan:</b> gunakan <code>textContent</code> atau escape output, dan lakukan autentikasi di server.</li>
+</ul>
+</details>
+</section>
+</main>
+
+<script>
+// Kerentanan sengaja (untuk latihan):
+// 1) DOM XSS: input langsung dimasukkan lewat innerHTML
+function cari(){
+  var q=document.getElementById('q').value;
+  document.getElementById('hasil').innerHTML='Hasil untuk: '+q+' (tidak ditemukan)';
+}
+// 2) Stored XSS (di memori halaman): pesan dirender sebagai HTML
+var pesan=[{n:'Budi',t:'Kopinya enak!'}];
+function tampil(){
+  document.getElementById('daftar').innerHTML=pesan.map(function(m){
+    return '<div class="msg"><b>'+m.n+'</b>: '+m.t+'</div>';
+  }).join('');
+}
+function kirim(){
+  var n=document.getElementById('nama').value,t=document.getElementById('isi').value;
+  if(!n||!t)return;
+  pesan.push({n:n,t:t});tampil();
+}
+tampil();
+// 3) Autentikasi di sisi klien + kredensial hardcoded
+var ADMIN_USER='admin',ADMIN_PASS='admin123';
+function login(){
+  var s=document.getElementById('status');
+  if(document.getElementById('u').value===ADMIN_USER&&document.getElementById('p').value===ADMIN_PASS){
+    s.textContent='Login berhasil. Token: dG9rZW4tYWRtaW4tMTIzNDU=';
+  }else{s.textContent='Username atau password salah.';}
+}
+</script>
+</body>
+</html>
